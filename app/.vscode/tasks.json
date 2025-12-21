@@ -1,0 +1,75 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "env": {
+      "ESP_MATTER_PATH": "/opt/espressif/esp-matter",
+      "ESP_MATTER_DEVICE_PATH": "/opt/espressif/esp-matter/device_hal/device/esp32c6_devkit_c",
+      "IDF_TARGET": "esp32c6"
+    }
+  },
+  "tasks": [
+    {
+      "label": "IDF: Set Target esp32c6",
+      "type": "shell",
+      "command": "bash",
+      "args": ["-lc", "source /opt/espressif/esp-idf/export.sh && idf.py set-target esp32c6"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "detail": "Set the build target to ESP32-C6"
+    },
+    {
+      "label": "IDF: Build",
+      "type": "shell",
+      "command": "bash",
+      "args": ["-lc", "source /opt/espressif/esp-idf/export.sh && idf.py build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": {
+        "owner": "cpp",
+        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "detail": "Build the ESP-IDF project"
+    },
+    {
+      "label": "IDF: Flash",
+      "type": "shell",
+      "command": "bash",
+      "args": ["-lc", "source /opt/espressif/esp-idf/export.sh && idf.py -p ${config:idf.port} flash"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": false },
+      "detail": "Flash firmware to ESP32-C6 via USB"
+    },
+    {
+      "label": "IDF: Monitor",
+      "type": "shell",
+      "command": "bash",
+      "args": ["-lc", "source /opt/espressif/esp-idf/export.sh && idf.py -p ${config:idf.port} monitor"],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "isBackground": true,
+      "detail": "Open serial monitor (Ctrl+] to exit)"
+    },
+    {
+      "label": "IDF: Flash + Monitor",
+      "type": "shell",
+      "command": "bash",
+      "args": ["-lc", "source /opt/espressif/esp-idf/export.sh && idf.py -p ${config:idf.port} flash monitor"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "isBackground": true,
+      "detail": "Flash firmware and open serial monitor"
+    }
+  ]
+}

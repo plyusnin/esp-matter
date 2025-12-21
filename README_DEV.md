@@ -119,11 +119,18 @@ Press `Ctrl+Shift+P` → "Tasks: Run Task":
 
 ```bash
 cd /workspaces/SleepSensor/app
-source /opt/esp/idf/export.sh
+source /opt/espressif/esp-idf/export.sh
 idf.py set-target esp32c6
 idf.py build
 idf.py -p /dev/ttyACM0 flash monitor
 ```
+
+### Note: VS Code "Select a Kit" (compiler) prompt
+
+If you click a CMake Tools **Build** button/status item, VS Code may prompt you to **Select a Kit** (a host compiler like GCC/Clang). This project is built with **ESP-IDF's toolchain via `idf.py`**, not your host compiler.
+
+- Prefer running the VS Code tasks: `IDF: Set Target esp32c6` and `IDF: Build`.
+- If you do see the kit picker, you can usually pick **Unspecified** (or just cancel) and then use the IDF tasks instead.
 
 ## Commissioning the Device
 
@@ -179,6 +186,13 @@ Chip temperature: 28.45 °C (Matter value: 2845)
 ```
 
 ## Troubleshooting
+
+### ESP-IDF extension says "CMakeLists.txt not found in project directory /workspaces/SleepSensor"
+
+The ESP-IDF VS Code extension runs commands relative to the **opened folder**. In this repo, the ESP-IDF project root is the [app/CMakeLists.txt](app/CMakeLists.txt) folder, not the repo root.
+
+- Use the provided tasks (they run with `cwd` set to `app/`).
+- Or open the `app/` folder as your VS Code workspace when using ESP-IDF extension commands like **Set Target**.
 
 ### "Permission denied" on /dev/ttyACM0
 

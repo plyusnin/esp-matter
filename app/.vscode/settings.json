@@ -1,0 +1,13 @@
+{
+  "idf.espIdfPath": "/opt/espressif/esp-idf",
+  "idf.toolsPath": "/opt/espressif/tools",
+  "idf.pythonBinPath": "/opt/espressif/tools/python_env/idf5.2_py3.9_env/bin/python",
+  "idf.pythonInstallPath": "/usr/bin/python",
+  "idf.port": "/dev/ttyACM0",
+  "idf.openOcdConfigs": [
+    "board/esp32c6-builtin.cfg"
+  ],
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32c6"
+  }
+}

@@ -7,7 +7,6 @@ idf_component_register(
         app_reset
         driver
         esp_timer
-        temperature_sensor
         nvs_flash
 )
 

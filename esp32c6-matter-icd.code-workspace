@@ -1,6 +1,11 @@
 {
     "folders": [
         {
+            "name": "app",
+            "path": "app"
+        },
+        {
+            "name": "repo",
             "path": "."
         }
     ],
@@ -11,9 +16,13 @@
             "*.h": "c",
             "*.hpp": "cpp"
         },
-        "C_Cpp.default.compileCommands": "${workspaceFolder}/app/build/compile_commands.json",
+        "C_Cpp.default.compileCommands": "${workspaceFolder:app}/build/compile_commands.json",
         "cmake.configureOnOpen": false,
-        "cmake.sourceDirectory": "${workspaceFolder}/app"
+        "cmake.sourceDirectory": "${workspaceFolder:app}",
+        "cmake.buildDirectory": "${workspaceFolder:app}/build",
+
+        "idf.buildPath": "${workspaceFolder:app}/build",
+        "idf.sdkconfigFilePath": "${workspaceFolder:app}/sdkconfig"
     },
     "extensions": {
         "recommendations": [
