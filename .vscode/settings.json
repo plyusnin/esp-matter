@@ -47,5 +47,6 @@
     "files.watcherExclude": {
         "**/build/**": true,
         "**/managed_components/**": true
-    }
+    },
+    "idf.pythonInstallPath": "/usr/bin/python"
 }
