@@ -1,0 +1,45 @@
+{
+    "name": "ESP32-C6 Matter (esp-matter) Dev",
+    "image": "espressif/esp-matter:latest_idf_v5.2.1",
+    
+    "runArgs": [
+        "--privileged"
+    ],
+    
+    "mounts": [
+        "source=esp-matter-vscode-extensions,target=/home/vscode/.vscode-server/extensions,type=volume",
+        "source=esp-matter-vscode-insiders-extensions,target=/home/vscode/.vscode-server-insiders/extensions,type=volume"
+    ],
+    
+    "containerEnv": {
+        "ESP_MATTER_PATH": "/opt/espressif/esp-matter",
+        "IDF_TARGET": "esp32c6"
+    },
+    
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "bash",
+                "idf.espIdfPath": "/opt/esp/idf",
+                "idf.toolsPath": "/opt/esp",
+                "idf.gitPath": "/usr/bin/git",
+                "idf.pythonBinPath": "/opt/esp/python_env/idf5.2_py3.10_env/bin/python",
+                "idf.customExtraPaths": "/opt/esp/tools/xtensa-esp-elf-gdb/14.2_20240403/xtensa-esp-elf-gdb/bin:/opt/esp/tools/riscv32-esp-elf-gdb/14.2_20240403/riscv32-esp-elf-gdb/bin:/opt/esp/tools/xtensa-esp-elf/esp-13.2.0_20240305/xtensa-esp-elf/bin:/opt/esp/tools/riscv32-esp-elf/esp-13.2.0_20240305/riscv32-esp-elf/bin:/opt/esp/tools/esp32ulp-elf/2.35_20220830/esp32ulp-elf/bin:/opt/esp/tools/openocd-esp32/v0.12.0-esp32-20240318/openocd-esp32/bin:/opt/esp/tools/esp-rom-elfs/20240305",
+                "idf.openOcdConfigs": [
+                    "board/esp32c6-builtin.cfg"
+                ]
+            },
+            "extensions": [
+                "espressif.esp-idf-extension",
+                "ms-vscode.cpptools",
+                "ms-vscode.cmake-tools"
+            ]
+        }
+    },
+    
+    "postCreateCommand": "bash -c 'echo \"export ESP_MATTER_PATH=/opt/espressif/esp-matter\" | sudo tee /etc/profile.d/esp-matter.sh > /dev/null && sudo chmod +x /etc/profile.d/esp-matter.sh && (command -v lsusb > /dev/null || sudo apt-get update && sudo apt-get install -y usbutils jq) && echo \"\" && echo \"========================================\" && echo \"  ESP32-C6 Matter Dev Container Ready!\" && echo \"========================================\" && echo \"\" && echo \"USB PASSTHROUGH (Windows + WSL2 + usbipd):\" && echo \"  1. In Windows PowerShell (Admin):\" && echo \"     usbipd list\" && echo \"     usbipd bind --busid <BUSID>\" && echo \"     usbipd attach --wsl --busid <BUSID> --auto-attach\" && echo \"\" && echo \"  2. Inside WSL/Container, verify device:\" && echo \"     ls -la /dev/ttyACM* /dev/ttyUSB* 2>/dev/null\" && echo \"\" && echo \"  3. Update idf.port in .vscode/settings.json if needed.\" && echo \"\" && echo \"See README_DEV.md for full instructions.\" && echo \"\"'",
+    
+    "postStartCommand": "bash -lc 'source /opt/esp/idf/export.sh > /dev/null 2>&1 && echo IDF and esp-matter environment ready.'",
+    
+    "remoteUser": "vscode"
+}

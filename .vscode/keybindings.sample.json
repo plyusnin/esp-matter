@@ -1,0 +1,58 @@
+// ============================================================================
+// ESP32-C6 Matter ICD - Sample Keybindings
+// ============================================================================
+// 
+// Copy these to your User keybindings.json:
+//   Ctrl+Shift+P -> "Preferences: Open Keyboard Shortcuts (JSON)"
+//
+// ESP-IDF Extension Defaults: Ctrl+E B (Build), Ctrl+E F (Flash), Ctrl+E M (Monitor)
+// Below are single-chord alternatives.
+// ============================================================================
+
+[
+    {
+        "key": "ctrl+alt+b",
+        "command": "workbench.action.tasks.runTask",
+        "args": "IDF: Build"
+    },
+    {
+        "key": "ctrl+alt+f",
+        "command": "workbench.action.tasks.runTask",
+        "args": "IDF: Flash"
+    },
+    {
+        "key": "ctrl+alt+m",
+        "command": "workbench.action.tasks.runTask",
+        "args": "IDF: Monitor"
+    },
+    {
+        "key": "ctrl+alt+d",
+        "command": "workbench.action.tasks.runTask",
+        "args": "IDF: Flash + Monitor"
+    },
+    {
+        "key": "ctrl+alt+k",
+        "command": "workbench.action.tasks.runTask",
+        "args": "IDF: Menuconfig"
+    },
+    {
+        "key": "ctrl+alt+e",
+        "command": "workbench.action.tasks.runTask",
+        "args": "IDF: Erase Flash"
+    },
+    {
+        "key": "ctrl+alt+t",
+        "command": "workbench.action.tasks.runTask",
+        "args": "IDF: Set Target esp32c6"
+    },
+    {
+        "key": "ctrl+alt+u",
+        "command": "workbench.action.tasks.runTask",
+        "args": "USB: Check Device"
+    },
+    {
+        "key": "ctrl+shift+alt+b",
+        "command": "workbench.action.tasks.runTask",
+        "args": "IDF: Clean Build"
+    }
+]

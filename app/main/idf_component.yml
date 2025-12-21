@@ -1,0 +1,12 @@
+dependencies:
+  idf:
+    version: ">=5.2.0"
+  esp_matter:
+    version: "*"
+    path: "${ESP_MATTER_PATH}/components/esp_matter"
+  esp_matter_console:
+    version: "*"
+    path: "${ESP_MATTER_PATH}/components/esp_matter_console"
+  app_reset:
+    version: "*"
+    path: "${ESP_MATTER_PATH}/examples/common/app_reset"

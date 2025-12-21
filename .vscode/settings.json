@@ -1,0 +1,51 @@
+{
+    // ===== ESP-IDF Target Configuration =====
+    "idf.adapterTargetName": "esp32c6",
+    "idf.flashType": "UART",
+    
+    // ===== Serial Port Configuration =====
+    // Common ports for ESP32-C6:
+    //   /dev/ttyACM0  : Built-in USB-JTAG (most common for ESP32-C6)
+    //   /dev/ttyUSB0  : External USB-UART adapter
+    // Run 'ls /dev/tty*' or 'dmesg | tail' to identify the correct port.
+    "idf.port": "/dev/ttyACM0",
+    
+    // ===== Build Configuration =====
+    "idf.cmakeCompilerArgs": [
+        "-G", "Ninja",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+    ],
+    "idf.buildPath": "${workspaceFolder}/app/build",
+    
+    // ===== C/C++ IntelliSense =====
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/app/build/compile_commands.json",
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+    
+    // ===== CMake Tools =====
+    "cmake.configureOnOpen": false,
+    "cmake.sourceDirectory": "${workspaceFolder}/app",
+    "cmake.buildDirectory": "${workspaceFolder}/app/build",
+    
+    // ===== Terminal =====
+    "terminal.integrated.defaultProfile.linux": "bash",
+    "terminal.integrated.scrollback": 10000,
+    
+    // ===== File Associations =====
+    "files.associations": {
+        "sdkconfig": "properties",
+        "sdkconfig.defaults": "properties",
+        "sdkconfig.defaults.*": "properties",
+        "Kconfig": "kconfig",
+        "Kconfig.projbuild": "kconfig"
+    },
+    
+    // ===== Search Exclusions =====
+    "search.exclude": {
+        "**/build": true,
+        "**/managed_components": true
+    },
+    "files.watcherExclude": {
+        "**/build/**": true,
+        "**/managed_components/**": true
+    }
+}

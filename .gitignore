@@ -1,0 +1,35 @@
+# Ignore build outputs
+build/
+sdkconfig
+sdkconfig.old
+*.elf
+*.bin
+*.map
+
+# Managed components (downloaded by IDF)
+managed_components/
+
+# IDE files
+.idea/
+*.swp
+*.swo
+*~
+
+# VS Code local history
+.history/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+*.bak
+
+# Logs
+*.log

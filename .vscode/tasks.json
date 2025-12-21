@@ -1,0 +1,131 @@
+{
+    "version": "2.0.0",
+    "options": {
+        "cwd": "${workspaceFolder}/app",
+        "env": {
+            "ESP_MATTER_PATH": "/opt/espressif/esp-matter",
+            "IDF_TARGET": "esp32c6"
+        }
+    },
+    "tasks": [
+        {
+            "label": "IDF: Set Target esp32c6",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py set-target esp32c6"],
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+            "detail": "Set the build target to ESP32-C6"
+        },
+        {
+            "label": "IDF: Build",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py build"],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": {
+                "owner": "cpp",
+                "fileLocation": ["autoDetect", "${workspaceFolder}/app"],
+                "pattern": {
+                    "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            },
+            "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+            "detail": "Build the ESP-IDF project"
+        },
+        {
+            "label": "IDF: Flash",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py -p ${config:idf.port} flash"],
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared", "clear": false },
+            "detail": "Flash firmware to ESP32-C6 via USB"
+        },
+        {
+            "label": "IDF: Monitor",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py -p ${config:idf.port} monitor"],
+            "group": "test",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+            "isBackground": true,
+            "detail": "Open serial monitor (Ctrl+] to exit)"
+        },
+        {
+            "label": "IDF: Flash + Monitor",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py -p ${config:idf.port} flash monitor"],
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+            "isBackground": true,
+            "detail": "Flash firmware and open serial monitor"
+        },
+        {
+            "label": "IDF: Menuconfig",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py menuconfig"],
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true, "focus": true },
+            "detail": "Open ESP-IDF configuration menu"
+        },
+        {
+            "label": "IDF: Erase Flash",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && esptool.py --chip esp32c6 -p ${config:idf.port} erase_flash"],
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+            "detail": "Completely erase flash memory (factory reset)"
+        },
+        {
+            "label": "IDF: Clean Build",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py fullclean && idf.py build"],
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+            "detail": "Full clean and rebuild"
+        },
+        {
+            "label": "IDF: Size Analysis",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py size-components"],
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+            "detail": "Show firmware size breakdown"
+        },
+        {
+            "label": "IDF: Generate Matter OTA Image",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "source /opt/esp/idf/export.sh && idf.py build && echo '' && echo '=== Matter OTA Image ===' && ls -la build/*.ota build/*.bin 2>/dev/null | head -20 && echo '' && echo 'OTA image: app/build/sleep_sensor.ota'"],
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+            "detail": "Build and show Matter OTA image location"
+        },
+        {
+            "label": "USB: Check Device",
+            "type": "shell",
+            "command": "bash",
+            "args": ["-lc", "echo '=== USB Devices ===' && lsusb 2>/dev/null || echo 'lsusb not available' && echo '' && echo '=== Serial Ports ===' && ls -la /dev/ttyACM* /dev/ttyUSB* 2>/dev/null || echo 'No serial ports found' && echo '' && echo '=== Recent dmesg (USB) ===' && dmesg | grep -i 'tty\\|usb\\|serial' | tail -10"],
+            "group": "none",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+            "detail": "Check USB device visibility inside container"
+        }
+    ]
+}
