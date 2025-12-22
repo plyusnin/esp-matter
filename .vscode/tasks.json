@@ -122,7 +122,7 @@
             "label": "USB: Check Device",
             "type": "shell",
             "command": "bash",
-            "args": ["-lc", "echo '=== USB Devices ===' && lsusb 2>/dev/null || echo 'lsusb not available' && echo '' && echo '=== Serial Ports ===' && ls -la /dev/ttyACM* /dev/ttyUSB* 2>/dev/null || echo 'No serial ports found' && echo '' && echo '=== Recent dmesg (USB) ===' && dmesg | grep -i 'tty\\|usb\\|serial' | tail -10"],
+            "args": ["-lc", "printf '%s\\n' '=== USB Devices ===' && (lsusb 2>/dev/null || echo 'lsusb not available') && printf '\\n%s\\n' '=== Serial Ports ===' && (ls -la /dev/ttyACM* /dev/ttyUSB* 2>/dev/null || echo 'No serial ports found') && printf '\\n%s\\n' '=== Recent dmesg (USB) ===' && (dmesg | grep -iE 'tty|usb|serial' | tail -10 || true)"],
             "group": "none",
             "problemMatcher": [],
             "presentation": { "reveal": "always", "panel": "shared", "clear": true },

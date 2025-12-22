@@ -12,6 +12,7 @@
 
 #include <esp_err.h>
 #include <esp_log.h>
+#include <esp_system.h>
 #include <nvs_flash.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -199,7 +200,7 @@ static void temperature_sensor_task(void *arg)
     }
 }
 
-static void set_startup_led_orange(void)
+static void set_startup_led_random(void)
 {
     led_driver_config_t cfg = {
         .gpio = RGB_LED_GPIO,
@@ -215,8 +216,16 @@ static void set_startup_led_orange(void)
     // Write the color once (avoid multiple intermediate refreshes/logs inside led_driver_set_*).
     led_strip_t *strip = (led_strip_t *) rgb_led_handle;
     if (strip) {
-        // Orange (moderate brightness)
-        esp_err_t err = strip->set_pixel(strip, 0, 76, 38, 0);
+        // Random (moderate brightness), to make reboots visually obvious.
+        // Keep brightness bounded to avoid an overly dim or overly bright LED.
+        uint32_t rnd = esp_random();
+        uint8_t red = 32 + (uint8_t)((rnd >> 0) & 0x5F);   // 32..127
+        uint8_t green = 32 + (uint8_t)((rnd >> 8) & 0x5F); // 32..127
+        uint8_t blue = 32 + (uint8_t)((rnd >> 16) & 0x5F); // 32..127
+
+        ESP_LOGI(TAG, "Startup LED color: R=%u G=%u B=%u", red, green, blue);
+
+        esp_err_t err = strip->set_pixel(strip, 0, red, green, blue);
         if (err == ESP_OK) {
             (void) strip->refresh(strip, 100);
         }
@@ -252,8 +261,8 @@ static void init_openthread_platform_config(void)
 static void print_onboarding_codes(void)
 {
     // Print both the QR code and manual pairing code to the log.
-    // For this Thread-only device, advertise on-network commissioning capability.
-    chip::RendezvousInformationFlags flags = chip::RendezvousInformationFlag::kOnNetwork;
+    // For Thread devices, Apple Home generally commissions via BLE (to pass Thread credentials).
+    chip::RendezvousInformationFlags flags = chip::RendezvousInformationFlag::kBLE;
     PrintOnboardingCodes(flags);
 }
 
@@ -313,7 +322,7 @@ extern "C" void app_main(void)
     ESP_LOGI(TAG, "  Matter-over-Thread ICD Device");
     ESP_LOGI(TAG, "========================================");
 
-    set_startup_led_orange();
+    set_startup_led_random();
 
     // ========================================================================
     // Initialize NVS

@@ -75,6 +75,14 @@ CONFIG_IEEE802154_ENABLED=y
 # -----------------------------------------------------------------------------
 CONFIG_CHIP_PROJECT_CONFIG="main/CHIPProjectConfig.h"
 
+# -----------------------------------------------------------------------------
+# Bluetooth LE (required for HomeKit commissioning of Thread devices)
+# -----------------------------------------------------------------------------
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_LE_SLEEP_ENABLE=y
+CONFIG_ESP_PHY_MAC_BB_PD=y
+
 # Matter transports
 CONFIG_ENABLE_MATTER_OVER_THREAD=y
 CONFIG_ENABLE_WIFI_AP=n
@@ -96,9 +104,9 @@ CONFIG_DEVICE_SOFTWARE_VERSION=1
 CONFIG_DEVICE_SOFTWARE_VERSION_STRING="1.0.0"
 
 # Matter commissioning
-CONFIG_RENDEZVOUS_MODE_BLE=n
+CONFIG_RENDEZVOUS_MODE_BLE=y
 CONFIG_RENDEZVOUS_MODE_SOFTAP=n
-CONFIG_RENDEZVOUS_MODE_ON_NETWORK=y
+CONFIG_RENDEZVOUS_MODE_ON_NETWORK=n
 
 # Use test DAC (Development only - replace for production!)
 CONFIG_FACTORY_DEVICE_INSTANCE_INFO_PROVIDER=n
@@ -193,6 +201,14 @@ CONFIG_COMPILER_OPTIMIZATION_ASSERTIONS_SILENT=y
 # -----------------------------------------------------------------------------
 # lwIP (networking)
 # -----------------------------------------------------------------------------
+CONFIG_LWIP_IPV4=n
 CONFIG_LWIP_IPV6=y
 CONFIG_LWIP_IPV6_AUTOCONFIG=y
 CONFIG_LWIP_MULTICAST_PING=y
+
+# Use platform mDNS (more compatible for commissioning / discovery)
+CONFIG_USE_MINIMAL_MDNS=n
+
+# Matter discovery
+CONFIG_DISABLE_IPV4=y
+CONFIG_ENABLE_EXTENDED_DISCOVERY=y

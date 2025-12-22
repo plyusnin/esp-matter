@@ -187,6 +187,47 @@ Chip temperature: 28.45 °C (Matter value: 2845)
 
 ## Troubleshooting
 
+### Monitor shows `waiting for download` and then hangs
+
+If you see something like:
+
+```
+rst:0x15 (USB_UART_HPSYS),boot:0x66 (DOWNLOAD...)
+waiting for download
+```
+
+That is the ESP32-C6 ROM bootloader. The chip is in **download mode**, so it will sit there waiting for a flashing tool.
+
+Things to try:
+
+- **Make sure BOOT is not held down** (or any strapping pin forcing download mode), then press **RESET**.
+- Start monitor without toggling reset lines:
+   ```bash
+   cd /workspaces/SleepSensor/app
+   source /opt/espressif/esp-idf/export.sh
+   idf.py -p /dev/ttyACM0 monitor --no-reset
+   ```
+- If you were using `flash monitor`, try splitting it so the monitor doesn’t reset the chip again:
+   ```bash
+   idf.py -p /dev/ttyACM0 flash
+   idf.py -p /dev/ttyACM0 monitor --no-reset
+   ```
+
+If the device boots successfully but you still see no logs, check the next section (console output may be on UART0).
+
+### Monitor is silent after flashing (no logs)
+
+By default, this project’s **primary console output is configured for UART0**, not the built-in USB Serial/JTAG port.
+
+So it’s possible the device is booting fine, but `idf.py monitor -p /dev/ttyACM0` won’t show application logs.
+
+Options:
+
+- Attach a USB-UART adapter to UART0 pins and monitor that port.
+- Or switch the console output to USB Serial/JTAG in `idf.py menuconfig`:
+   - **Component config → ESP System Settings → Channel for console output** → select **USB Serial/JTAG**
+   - Rebuild + reflash.
+
 ### ESP-IDF extension says "CMakeLists.txt not found in project directory /workspaces/SleepSensor"
 
 The ESP-IDF VS Code extension runs commands relative to the **opened folder**. In this repo, the ESP-IDF project root is the [app/CMakeLists.txt](app/CMakeLists.txt) folder, not the repo root.
@@ -198,13 +239,25 @@ The ESP-IDF VS Code extension runs commands relative to the **opened folder**. I
 
 Inside container:
 ```bash
-sudo chmod 666 /dev/ttyACM0
+chmod 666 /dev/ttyACM0
 ```
 
 Or add user to dialout group (persistent):
 ```bash
-sudo usermod -aG dialout vscode
+usermod -aG dialout vscode
 ```
+
+### OpenOCD fails with `libusb_open() failed with LIBUSB_ERROR_NO_DEVICE`
+
+OpenOCD (ESP USB-JTAG) uses `libusb`, which requires the USB device nodes under `/dev/bus/usb` to be visible **inside the container**.
+
+- Verify inside the container:
+   ```bash
+   ls -la /dev/bus/usb/*/* 2>/dev/null | head
+   ```
+- If `/dev/bus/usb` is missing/empty, rebuild the devcontainer **after** attaching the device to WSL with `usbipd`.
+
+This repo's devcontainer is configured to bind-mount `/dev` into the container (see [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json)).
 
 ### Device disappears after reconnect
 

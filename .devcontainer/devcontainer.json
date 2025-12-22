@@ -3,7 +3,8 @@
     "image": "espressif/esp-matter:latest_idf_v5.2.1",
     
     "runArgs": [
-        "--privileged"
+        "--privileged",
+        "--mount=type=bind,source=/dev,target=/dev"
     ],
     
     "mounts": [
