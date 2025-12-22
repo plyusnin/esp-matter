@@ -24,6 +24,7 @@
 #include <esp_matter_ota.h>
 
 #include <app_reset.h>
+#include <led_driver.h>
 
 #include "app_driver.h"
 
@@ -38,6 +39,13 @@ using namespace chip::app::Clusters;
 // Endpoint IDs
 static uint16_t root_endpoint_id = 0;
 static uint16_t temperature_endpoint_id = 0;
+
+// WS2812 RGB LED (common on ESP32-C6 DevKit boards)
+// If your hardware uses a different GPIO, change this value.
+#define RGB_LED_GPIO 8
+#define RGB_LED_RMT_CHANNEL 0
+
+static led_driver_handle_t rgb_led_handle = nullptr;
 
 // Temperature update interval (ms)
 #define TEMPERATURE_UPDATE_INTERVAL_MS 30000
@@ -178,6 +186,27 @@ static void temperature_sensor_task(void *arg)
     }
 }
 
+static void set_startup_led_orange(void)
+{
+    led_driver_config_t cfg = {
+        .gpio = RGB_LED_GPIO,
+        .channel = RGB_LED_RMT_CHANNEL,
+    };
+
+    rgb_led_handle = led_driver_init(&cfg);
+    if (!rgb_led_handle) {
+        ESP_LOGW(TAG, "RGB LED init failed (gpio=%d, rmt_channel=%d)", cfg.gpio, cfg.channel);
+        return;
+    }
+
+    // Orange: hue ~30°, fully saturated, medium brightness.
+    // Note: led_driver uses hue in degrees [0..359] and brightness/saturation in percent [0..100].
+    (void)led_driver_set_hue(rgb_led_handle, 30);
+    (void)led_driver_set_saturation(rgb_led_handle, 100);
+    (void)led_driver_set_brightness(rgb_led_handle, 30);
+    (void)led_driver_set_power(rgb_led_handle, true);
+}
+
 // ============================================================================
 // Create Matter Data Model
 // ============================================================================
@@ -235,6 +264,8 @@ extern "C" void app_main(void)
     ESP_LOGI(TAG, "  ESP32-C6 Matter Sleep Sensor");
     ESP_LOGI(TAG, "  Matter-over-Thread ICD Device");
     ESP_LOGI(TAG, "========================================");
+
+    set_startup_led_orange();
 
     // ========================================================================
     // Initialize NVS

@@ -5,6 +5,7 @@ idf_component_register(
         esp_matter
         esp_matter_console
         app_reset
+    led_driver
         driver
         esp_timer
         nvs_flash
