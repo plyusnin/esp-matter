@@ -13,6 +13,7 @@
     
     "containerEnv": {
         "ESP_MATTER_PATH": "/opt/espressif/esp-matter",
+        "IDF_PATH": "/opt/espressif/esp-idf",
         "IDF_TARGET": "esp32c6"
     },
     
@@ -37,7 +38,7 @@
         }
     },
     
-    "postCreateCommand": "bash -c 'echo \"export ESP_MATTER_PATH=/opt/espressif/esp-matter\" | tee /etc/profile.d/esp-matter.sh > /dev/null && chmod +x /etc/profile.d/esp-matter.sh && (command -v lsusb > /dev/null || apt-get update && apt-get install -y usbutils jq) && echo \"\" && echo \"========================================\" && echo \"  ESP32-C6 Matter Dev Container Ready!\" && echo \"========================================\" && echo \"\" && echo \"USB PASSTHROUGH (Windows + WSL2 + usbipd):\" && echo \"  1. In Windows PowerShell (Admin):\" && echo \"     usbipd list\" && echo \"     usbipd bind --busid <BUSID>\" && echo \"     usbipd attach --wsl --busid <BUSID> --auto-attach\" && echo \"\" && echo \"  2. Inside WSL/Container, verify device:\" && echo \"     ls -la /dev/ttyACM* /dev/ttyUSB* 2>/dev/null\" && echo \"\" && echo \"  3. Update idf.port in .vscode/settings.json if needed.\" && echo \"\" && echo \"See README_DEV.md for full instructions.\" && echo \"\"'",
+    "postCreateCommand": "bash -c 'echo \"export ESP_MATTER_PATH=/opt/espressif/esp-matter\" | tee /etc/profile.d/esp-matter.sh > /dev/null && chmod +x /etc/profile.d/esp-matter.sh && (command -v lsusb > /dev/null || (apt-get update && apt-get install -y usbutils jq)) && echo \"\" && echo \"========================================\" && echo \"  ESP32-C6 Matter Dev Container Ready!\" && echo \"========================================\" && echo \"\" && echo \"USB PASSTHROUGH (Windows + WSL2 + usbipd):\" && echo \"  1. In Windows PowerShell (Admin):\" && echo \"     usbipd list\" && echo \"     usbipd bind --busid <BUSID>\" && echo \"     usbipd attach --wsl --busid <BUSID> --auto-attach\" && echo \"\" && echo \"  2. Inside WSL/Container, verify device:\" && echo \"     ls -la /dev/ttyACM* /dev/ttyUSB* 2>/dev/null\" && echo \"\" && echo \"  3. Update idf.port in .vscode/settings.json if needed.\" && echo \"\" && echo \"See README_DEV.md for full instructions.\" && echo \"\"'",
     
     "postStartCommand": "bash -c 'if [ -f /opt/espressif/esp-idf/export.sh ]; then source /opt/espressif/esp-idf/export.sh > /dev/null 2>&1 && echo \"IDF environment ready.\"; else echo \"IDF script not found.\"; fi'"
 }
