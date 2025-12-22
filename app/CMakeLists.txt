@@ -36,4 +36,27 @@ set(EXTRA_COMPONENT_DIRS
 # Include ESP-IDF
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
+# Ensure connectedhomeip uses the generated build config headers from
+# app/build/esp-idf/chip/gen/include (e.g. SystemBuildConfig.h/AppBuildConfig.h).
+add_compile_definitions(CHIP_HAVE_CONFIG_H=1)
+
+# Matter's CryptoPAL expects mbedTLS HKDF (mbedtls_hkdf). In some container/workspace
+# setups the Kconfig symbol isn't propagated into the generated sdkconfig.h, which
+# leaves hkdf.c compiled as an empty translation unit.
+add_compile_definitions(CONFIG_MBEDTLS_HKDF_C=1)
+
+# esp-matter's OTA image CMake expects a numeric PROJECT_VER_NUMBER to pass to
+# ota_image_tool.py as --version. ESP-IDF's git-based PROJECT_VER (e.g. "<sha>-dirty")
+# doesn't always produce a numeric PROJECT_VER_NUMBER, so default to 1.
+if(NOT DEFINED PROJECT_VER_NUMBER OR "${PROJECT_VER_NUMBER}" STREQUAL "")
+    set(PROJECT_VER_NUMBER 1)
+endif()
+
 project(sleep_sensor)
+
+# ESP-IDF currently defaults to -std=gnu++2b for chip targets. connectedhomeip
+# defines its own to_underlying() helper, which becomes ambiguous with
+# std::to_underlying() under C++23.
+#
+# Add a later -std flag so the *last* -std wins and we effectively build as C++20.
+idf_build_set_property(CXX_COMPILE_OPTIONS "-std=gnu++20" APPEND)
