@@ -35,6 +35,10 @@
 #include <platform/ESP32/OpenthreadLauncher.h>
 #endif
 
+// Matter onboarding (QR + manual pairing code)
+#include <app/server/OnboardingCodesUtil.h>
+#include <platform/CHIPDeviceLayer.h>
+
 #include "app_driver.h"
 
 static const char *TAG = "sleep_sensor";
@@ -245,14 +249,20 @@ static void init_openthread_platform_config(void)
 #endif // CONFIG_OPENTHREAD_ENABLED
 }
 
+static void print_onboarding_codes(void)
+{
+    // Print both the QR code and manual pairing code to the log.
+    // For this Thread-only device, advertise on-network commissioning capability.
+    chip::RendezvousInformationFlags flags = chip::RendezvousInformationFlag::kOnNetwork;
+    PrintOnboardingCodes(flags);
+}
+
 // ============================================================================
 // Create Matter Data Model
 // ============================================================================
 
 static esp_err_t create_matter_data_model(void)
 {
-    esp_err_t err = ESP_OK;
-
     // Create node (the device itself)
     node::config_t node_config;
     node_t *node = node::create(&node_config, app_attribute_update_cb, app_identification_cb);
@@ -344,6 +354,9 @@ extern "C" void app_main(void)
         return;
     }
     ESP_LOGI(TAG, "Matter stack started");
+
+    // Print QR/manual onboarding codes for commissioning (e.g. Home Assistant)
+    print_onboarding_codes();
 
     // ========================================================================
     // Initialize OTA Requestor
