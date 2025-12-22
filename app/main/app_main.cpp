@@ -38,6 +38,7 @@
 
 // Matter onboarding (QR + manual pairing code)
 #include <app/server/OnboardingCodesUtil.h>
+#include <app/server/Server.h>
 #include <platform/CHIPDeviceLayer.h>
 
 #include "app_driver.h"
@@ -76,6 +77,14 @@ static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
     switch (event->Type) {
     case chip::DeviceLayer::DeviceEventType::kCommissioningComplete:
         ESP_LOGI(TAG, "Commissioning complete");
+        break;
+
+    case chip::DeviceLayer::DeviceEventType::kCHIPoBLEConnectionEstablished:
+        ESP_LOGI(TAG, "BLE connection established");
+        break;
+    
+    case chip::DeviceLayer::DeviceEventType::kCommissioningSessionStarted:
+        ESP_LOGI(TAG, "Commissioning session started");
         break;
 
     case chip::DeviceLayer::DeviceEventType::kFabricCommitted:
