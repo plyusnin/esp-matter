@@ -15,6 +15,9 @@
 #include <nvs_flash.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include <cstring>
+
+#include <sdkconfig.h>
 
 #include <esp_matter.h>
 #include <esp_matter_core.h>
@@ -25,6 +28,12 @@
 
 #include <app_reset.h>
 #include <led_driver.h>
+#include <led_strip.h>
+
+#if CONFIG_OPENTHREAD_ENABLED
+#include <esp_openthread_types.h>
+#include <platform/ESP32/OpenthreadLauncher.h>
+#endif
 
 #include "app_driver.h"
 
@@ -199,12 +208,41 @@ static void set_startup_led_orange(void)
         return;
     }
 
-    // Orange: hue ~30°, fully saturated, medium brightness.
-    // Note: led_driver uses hue in degrees [0..359] and brightness/saturation in percent [0..100].
-    (void)led_driver_set_hue(rgb_led_handle, 30);
-    (void)led_driver_set_saturation(rgb_led_handle, 100);
-    (void)led_driver_set_brightness(rgb_led_handle, 30);
-    (void)led_driver_set_power(rgb_led_handle, true);
+    // Write the color once (avoid multiple intermediate refreshes/logs inside led_driver_set_*).
+    led_strip_t *strip = (led_strip_t *) rgb_led_handle;
+    if (strip) {
+        // Orange (moderate brightness)
+        esp_err_t err = strip->set_pixel(strip, 0, 76, 38, 0);
+        if (err == ESP_OK) {
+            (void) strip->refresh(strip, 100);
+        }
+    }
+}
+
+static void init_openthread_platform_config(void)
+{
+#if CONFIG_OPENTHREAD_ENABLED
+    esp_openthread_platform_config_t config;
+    memset(&config, 0, sizeof(config));
+
+#if CONFIG_OPENTHREAD_RADIO_NATIVE
+    config.radio_config.radio_mode = RADIO_MODE_NATIVE;
+#elif CONFIG_OPENTHREAD_RADIO_SPINEL_UART
+    config.radio_config.radio_mode = RADIO_MODE_UART_RCP;
+#else
+    config.radio_config.radio_mode = RADIO_MODE_SPI_RCP;
+#endif
+
+    config.host_config.host_connection_mode = HOST_CONNECTION_MODE_NONE;
+    config.port_config.storage_partition_name = "nvs";
+    config.port_config.netif_queue_size = 10;
+    config.port_config.task_queue_size = 10;
+
+    esp_err_t err = set_openthread_platform_config(&config);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "set_openthread_platform_config failed: %s", esp_err_to_name(err));
+    }
+#endif // CONFIG_OPENTHREAD_ENABLED
 }
 
 // ============================================================================
@@ -299,6 +337,7 @@ extern "C" void app_main(void)
     // ========================================================================
     // Initialize ESP Matter
     // ========================================================================
+    init_openthread_platform_config();
     err = esp_matter::start(app_event_cb);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to start ESP Matter: %s", esp_err_to_name(err));
