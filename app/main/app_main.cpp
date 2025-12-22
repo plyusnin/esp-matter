@@ -216,14 +216,34 @@ static void set_startup_led_random(void)
     // Write the color once (avoid multiple intermediate refreshes/logs inside led_driver_set_*).
     led_strip_t *strip = (led_strip_t *) rgb_led_handle;
     if (strip) {
-        // Random (moderate brightness), to make reboots visually obvious.
-        // Keep brightness bounded to avoid an overly dim or overly bright LED.
+        // Random hue, full saturation, full brightness.
+        // HSV: H in degrees [0, 359], S=255, V=255.
         uint32_t rnd = esp_random();
-        uint8_t red = 32 + (uint8_t)((rnd >> 0) & 0x5F);   // 32..127
-        uint8_t green = 32 + (uint8_t)((rnd >> 8) & 0x5F); // 32..127
-        uint8_t blue = 32 + (uint8_t)((rnd >> 16) & 0x5F); // 32..127
+        uint16_t hue_deg = (uint16_t)(rnd % 360);
 
-        ESP_LOGI(TAG, "Startup LED color: R=%u G=%u B=%u", red, green, blue);
+        // Fast HSV->RGB conversion optimized for S=255 and V=255.
+        // Produces vivid colors (no washed-out whites/grays).
+        uint8_t red = 0;
+        uint8_t green = 0;
+        uint8_t blue = 0;
+        {
+            uint32_t region = hue_deg / 60; // 0..5
+            uint32_t rem = hue_deg - (region * 60);
+            // Scale remainder from 0..59 to 0..255
+            uint8_t t = (uint8_t)((rem * 255U) / 60U);
+            uint8_t q = (uint8_t)(255U - t);
+            switch (region) {
+            case 0: red = 255; green = t; blue = 0; break;
+            case 1: red = q; green = 255; blue = 0; break;
+            case 2: red = 0; green = 255; blue = t; break;
+            case 3: red = 0; green = q; blue = 255; break;
+            case 4: red = t; green = 0; blue = 255; break;
+            default: // case 5
+                red = 255; green = 0; blue = q; break;
+            }
+        }
+
+        ESP_LOGI(TAG, "Startup LED color (HSV): H=%u S=255 V=255 -> RGB: R=%u G=%u B=%u", hue_deg, red, green, blue);
 
         esp_err_t err = strip->set_pixel(strip, 0, red, green, blue);
         if (err == ESP_OK) {
