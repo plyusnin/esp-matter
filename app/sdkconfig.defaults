@@ -57,7 +57,15 @@ CONFIG_OPENTHREAD_CLI=n
 CONFIG_OPENTHREAD_MTD=y
 CONFIG_OPENTHREAD_FTD=n
 
-# Thread network settings
+# CRITICAL: Keep receiver on when idle during commissioning/CASE sessions
+# Without this, the device misses incoming CASE messages (Sigma3)
+CONFIG_OPENTHREAD_RX_ON_WHEN_IDLE=y
+
+# Disable CSL - Apple's Thread border routers may have compatibility issues with CSL
+# The device will use regular polling instead
+CONFIG_OPENTHREAD_CSL_ENABLE=n
+
+# Thread network settings - these are defaults but get overridden during commissioning
 CONFIG_OPENTHREAD_NETWORK_NAME="OpenThread"
 CONFIG_OPENTHREAD_NETWORK_CHANNEL=15
 CONFIG_OPENTHREAD_NETWORK_PANID=0x1234
@@ -69,6 +77,11 @@ CONFIG_OPENTHREAD_RADIO_NATIVE=y
 # IEEE 802.15.4
 # -----------------------------------------------------------------------------
 CONFIG_IEEE802154_ENABLED=y
+# Disable 802.15.4 sleep for now - interferes with CASE session during commissioning
+# The device can still sleep at the Matter/FreeRTOS level
+CONFIG_IEEE802154_SLEEP_ENABLE=n
+# Enable timing optimization for better radio performance
+CONFIG_IEEE802154_TIMING_OPTIMIZATION=y
 
 # -----------------------------------------------------------------------------
 # CHIP / Matter Configuration
@@ -126,14 +139,30 @@ CONFIG_ENABLE_ICD_SERVER=y
 CONFIG_ENABLE_ICD_LIT=y
 
 # ICD Timing (milliseconds)
+# Slow poll: 5 seconds when idle
 CONFIG_ICD_SLOW_POLL_INTERVAL_MS=5000
-CONFIG_ICD_FAST_POLL_INTERVAL_MS=200
+# Fast poll: 500ms during active communication (increased from 200ms to reduce
+# radio contention during BLE+Thread commissioning with Apple Border Routers)
+CONFIG_ICD_FAST_POLL_INTERVAL_MS=500
+# Stay in active mode for 10 seconds after activity
 CONFIG_ICD_ACTIVE_MODE_DURATION_MS=10000
 CONFIG_ICD_ACTIVE_MODE_THRESHOLD_MS=1000
+# Idle mode duration: 5 minutes
 CONFIG_ICD_IDLE_MODE_DURATION_SEC=300
 
-# Stay awake during commissioning
+# Stay awake during commissioning (10 minutes)
 CONFIG_ICD_STAY_ACTIVE_DURATION_MS=600000
+
+# -----------------------------------------------------------------------------
+# Matter Reliable Messaging Protocol (MRP) - Thread specific
+# -----------------------------------------------------------------------------
+# Increase retry intervals to account for Thread network latency and polling
+# These values give the sleepy device more time to receive responses
+CONFIG_MRP_LOCAL_ACTIVE_RETRY_INTERVAL_FOR_THREAD=2000
+CONFIG_MRP_LOCAL_IDLE_RETRY_INTERVAL_FOR_THREAD=2000
+CONFIG_MRP_RETRY_INTERVAL_SENDER_BOOST_FOR_THREAD=1500
+# Increase max retransmissions to handle occasional packet loss
+CONFIG_MRP_MAX_RETRANS=10
 
 # -----------------------------------------------------------------------------
 # Matter OTA (Over-The-Air Updates)

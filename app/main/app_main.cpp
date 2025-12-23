@@ -76,7 +76,7 @@ static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
 {
     switch (event->Type) {
     case chip::DeviceLayer::DeviceEventType::kCommissioningComplete:
-        ESP_LOGI(TAG, "Commissioning complete");
+        ESP_LOGI(TAG, "*** COMMISSIONING COMPLETE - Device should now be operational ***");
         break;
 
     case chip::DeviceLayer::DeviceEventType::kCHIPoBLEConnectionEstablished:
@@ -88,7 +88,7 @@ static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
         break;
 
     case chip::DeviceLayer::DeviceEventType::kFabricCommitted:
-        ESP_LOGI(TAG, "Fabric committed");
+        ESP_LOGI(TAG, "*** FABRIC COMMITTED - Credentials saved to NVS ***");
         break;
 
     case chip::DeviceLayer::DeviceEventType::kFabricRemoved:
